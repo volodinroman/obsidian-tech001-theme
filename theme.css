@@ -22,8 +22,8 @@ body {
     --body-letter-spacing: -0.003em;
 
     --h1-size: 2.1em;  --h1-weight: 300; --h1-letter-spacing: -0.02em;
-    --h2-size: 1.5em;  --h2-weight: 200; --h2-letter-spacing: -0.015em;
-    --h3-size: 1.18em; --h3-weight: 200; --h3-letter-spacing: -0.01em;
+    --h2-size: 1.5em;  --h2-weight: 300; --h2-letter-spacing: -0.015em;
+    --h3-size: 1.18em; --h3-weight: 300; --h3-letter-spacing: -0.01em;
     --h4-size: 1.02em; --h4-weight: 200;
     --h5-h6-weight: 200;
 
@@ -51,7 +51,7 @@ body {
 
     /* Content column */
     --content-top-padding: 56px;
-    --content-max-width: 1200px;
+    --content-max-width: 1100px;
     --content-side-padding: 24px;
 
     /* Links */
@@ -71,8 +71,9 @@ body {
     --scrollbar-radius: 10px;
     --scrollbar-border-width: 3px;
 
-    /* Tabs / titlebar */
-    --tab-margin-right: 4px;
+    /* Floating-card layout: breathing room kept around every panel / editor
+       pane (sections 5b / 5c). The visible gap between two panels is 2x this. */
+    --panel-gap: 4px;
 
     /* Sidebar nav items */
     --nav-item-font-size: 0.93em;
@@ -116,13 +117,13 @@ body {
 body.theme-dark {
     /* Backgrounds — sidebar darker than content (Minimal-style), low-glare for night reading */
     --background-primary: #1c1c1c;
-    --background-secondary: #1a1a1a;
+    --background-secondary: #2c2c2c;
     --background-secondary-alt: #141414;
     --background-modifier-border: #333333;
     --background-blockquote: #181818;
 
     /* Text — muted, low-contrast for night reading */
-    --text-normal: #bfbfbf;
+    --text-normal: #d1d1d1;
     --text-muted: #868686;
     --text-faint: #5c5c5c;
     --text-navbar: #9a9a9a;
@@ -137,9 +138,9 @@ body.theme-dark {
     --h6-color: #c69d69;
 
     /* Accents — cool blue, Gemini/Google-docs tone */
-    --text-accent: #8ab4f8;
+    --text-accent: #8edbee;
     --text-accent-hover: #aecbfa;
-    --interactive-accent: #1a2c42;
+    --interactive-accent: #2e5481;
     --caret-color: #8ab4f8;
 
     /* Code — VS Code Dark+ syntax palette */
@@ -160,15 +161,20 @@ body.theme-dark {
     --sidebar-hover: rgba(138, 180, 248, 0.10);
     --sidebar-active: rgba(138, 180, 248, 0.16);
     --callout-tint: 0.12;
+
+    /* Panel / tab surfaces (see sections 5b / 5c) */
+    --sidebar-panel-background: #242424;         /* left & right sidebar cards — a touch lighter than content (#1c1c1c) */
+    --editor-tab-background: #222222;            /* the bar behind the editor tabs */
+    --editor-tab-inactive-background: #2c2c2c;   /* inactive tab tile — sits proud of the bar */
 }
 
 /* --- 1e. LIGHT PALETTE --- */
 body.theme-light {
     /* Backgrounds — neutral gray, VS Code Light+ style (no warm/beige cast) */
-    --background-primary: #ffffff;
-    --background-secondary: #f3f3f3;
+    --background-primary: #faf9f5;
+    --background-secondary: #e1e0dd;
     --background-secondary-alt: #eeeeee;
-    --background-modifier-border: #e0e0e0;
+    --background-modifier-border: #d1d1d1;
     --background-blockquote: #f5f5f5;
 
     /* Text */
@@ -179,21 +185,21 @@ body.theme-light {
     --text-bold: #000000;
 
     /* Headers */
-    --h1-color: #b8860b;
-    --h2-color: #a67510;
-    --h3-color: #8f6412;
-    --h4-color: #8f6412;
-    --h5-color: #7a5613;
-    --h6-color: #7a5613;
+    --h1-color: #111111;
+    --h2-color: #111111;
+    --h3-color: #111111;
+    --h4-color: #111111;
+    --h5-color: #111111;
+    --h6-color: #111111;
 
     /* Accents — cool blue, Gemini/Google-docs tone */
-    --text-accent: #1a73e8;
+    --text-accent: #255594;
     --text-accent-hover: #1557b0;
-    --interactive-accent: #e8f0fe;
+    --interactive-accent: #4f658b;
     --caret-color: #1a73e8;
 
     /* Code — VS Code Light+ syntax palette */
-    --code-background: #f5f5f5;
+    --code-background: #faf9f5;
     --code-border-color: #e0e0e0;
     --code-normal: #1e1e1e;
     --code-comment: #008000;
@@ -210,6 +216,11 @@ body.theme-light {
     --sidebar-hover: rgba(26, 115, 232, 0.08);
     --sidebar-active: rgba(26, 115, 232, 0.12);
     --callout-tint: 0.08;
+
+    /* Panel / tab surfaces (see sections 5b / 5c) */
+    --sidebar-panel-background: #f1f1ed;         /* left & right sidebar cards */
+    --editor-tab-background: #f1f1ed;            /* the bar behind the editor tabs */
+    --editor-tab-inactive-background: #ececec;   /* inactive tab tile — sits proud of the bar */
 }
 
 /* ==========================================================================
@@ -349,29 +360,62 @@ hr {
 }
 
 .workspace-tab-header-container {
-    background-color: var(--background-secondary) !important;
+    background-color: var(--editor-tab-background) !important;
     border-bottom: 1px solid var(--background-modifier-border);
 }
 
-.workspace-tab-header {
-    background-color: transparent !important;
+/* --- Editor tabs: VS Code style ------------------------------------------------
+   Flat, square, flush against each other; inactive tab = the darker strip;
+   active tab is editor-coloured with an accent line on top and merges into the
+   note body (covers the container's bottom divider).
+   Scoped to .mod-root so the sidebar tab icons (styled in 5b) are untouched. */
+.mod-root .workspace-tab-header {
+    background-color: var(--editor-tab-inactive-background) !important;
     color: var(--text-muted);
-    margin-right: var(--tab-margin-right);
-}
-
-.workspace-tab-header.is-active {
-    background-color: var(--background-primary) !important;
-    font-weight: 500;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border-right: 1px solid var(--background-modifier-border) !important;
     box-shadow: none !important;
-    border-top: 1px solid var(--background-modifier-border);
-    border-left: 1px solid var(--background-modifier-border);
-    border-right: 1px solid var(--background-modifier-border);
-    color: var(--text-normal);
+    transition: background-color 0.1s ease, color 0.1s ease;
+}
+/* leftmost tab gets a divider on its start edge too, so it reads as a tile */
+.mod-root .workspace-tab-header-container .workspace-tab-header:first-of-type {
+    border-left: 1px solid var(--background-modifier-border) !important;
 }
 
-.workspace-tab-header:not(.is-active):hover {
+/* Obsidian's decorative Chrome-style corner curves off */
+.mod-root .workspace-tab-header::before,
+.mod-root .workspace-tab-header::after {
+    display: none !important;
+}
+
+.mod-root .workspace-tab-header-inner {
+    border-radius: 0 !important;
+}
+
+.mod-root .workspace-tab-header.is-active {
+    background-color: var(--background-primary) !important;
+    color: var(--text-normal) !important;
+    font-weight: 500;
+    /* accent bar on top — inset shadow adds no height, so text stays aligned */
+    box-shadow: inset 0 1px 0 0 var(--text-faint) !important;
+    border-right: 1px solid var(--background-modifier-border) !important;
+    margin-bottom: -1px !important;   /* punch through the tab-bar divider */
+}
+
+.mod-root .workspace-tab-header:not(.is-active):hover {
     color: var(--text-normal);
-    background-color: var(--tab-hover) !important;
+    /* layer the hover tint over the tile colour instead of replacing it */
+    background-image: linear-gradient(var(--tab-hover), var(--tab-hover)) !important;
+}
+.mod-root .workspace-tab-header:not(.is-active):hover .workspace-tab-header-inner {
+    background-color: transparent !important;
+}
+
+/* Hide the Obsidian Sync status-bar icon */
+.status-bar-item.plugin-sync,
+.status-bar .sync-status-icon {
+    display: none !important;
 }
 
 /* ==========================================================================
@@ -415,14 +459,14 @@ hr {
     font-weight: var(--nav-item-active-weight) !important;
 }
 
-/* Right sidebar (Outline, Backlinks, Tags, etc.) — same background as content */
+/* Right sidebar (Outline, Backlinks, Tags, etc.) — panel surface */
 .mod-right-split,
 .mod-right-split .workspace-tabs,
 .mod-right-split .workspace-tab-container,
 .mod-right-split .workspace-leaf,
 .mod-right-split .workspace-leaf-content,
 .mod-right-split .view-content {
-    background-color: var(--background-primary) !important;
+    background-color: var(--sidebar-panel-background) !important;
 }
 
 /* Side Panels Headers */
@@ -436,6 +480,149 @@ hr {
     background-color: var(--sidebar-hover) !important;
     color: var(--text-accent) !important;
     border-top: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   5b. SIDEBAR PANELS AS FLOATING CARDS
+   Each stacked tab group in the left/right sidebar becomes a rounded "widget"
+   sitting on a recessed backdrop, instead of full-bleed panes divided by lines.
+   -------------------------------------------------------------------------- */
+
+/* Recessed backdrop the cards float on; padding + gap create the breathing room.
+   Higher specificity than the plain `.mod-right-split` rule above, so it wins. */
+.workspace-split.mod-left-split,
+.workspace-split.mod-right-split {
+    background-color: var(--background-secondary) !important;
+    padding: var(--panel-gap);
+    gap: var(--panel-gap);
+}
+
+/* Don't leave a padding sliver when the sidebar is collapsed to width 0 */
+.workspace-split.mod-left-split.is-sidedock-collapsed,
+.workspace-split.mod-right-split.is-sidedock-collapsed {
+    padding: 0 !important;
+}
+
+/* Right sidebar: drop the whole panel one row down (past --header-height) so
+   the window's minimise / maximise / close buttons sit alone on the dark strip
+   instead of sharing that row with the panel's tab icons. */
+.workspace-split.mod-right-split {
+    padding-top: calc(var(--header-height) + var(--panel-gap));
+}
+
+/* Panel no longer sits under the window buttons, so drop the wide right-hand
+   padding Obsidian reserves for them and let the tab icons use the full width. */
+.mod-right-split .workspace-tabs.mod-top-right-space .workspace-tab-header-container,
+.mod-right-split .workspace-tab-header-container {
+    padding-right: var(--size-4-2) !important;
+}
+
+/* The card: one per stacked tab group (File explorer, Search, Outline, ...) */
+.mod-left-split .workspace-tabs,
+.mod-right-split .workspace-tabs {
+    background-color: var(--sidebar-panel-background) !important;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--radius-m);
+    overflow: hidden;
+}
+
+/* Interior surfaces follow the raised card background */
+.mod-left-split .workspace-tab-container,
+.mod-left-split .workspace-leaf,
+.mod-left-split .workspace-leaf-content,
+.mod-left-split .view-content {
+    background-color: var(--sidebar-panel-background) !important;
+}
+
+/* Tab-header strip blends into the card — no grey fill, no divider line */
+.mod-left-split .workspace-tab-header-container,
+.mod-right-split .workspace-tab-header-container {
+    background-color: transparent !important;
+    border-bottom: none !important;
+}
+
+/* Kill the faint 1px fade-line Obsidian draws under the header inside panes */
+.mod-left-split .workspace-tabs .nav-files-container,
+.mod-left-split .workspace-tabs .search-result-container,
+.mod-left-split .workspace-tabs .tag-container,
+.mod-left-split .workspace-tabs .bookmark-container,
+.mod-right-split .workspace-tabs .outgoing-link-pane,
+.mod-right-split .workspace-tabs .backlink-pane,
+.mod-right-split .workspace-tabs .tag-container {
+    background: none !important;
+}
+
+/* Remove the hairline on the resize handles between / beside the cards */
+.workspace-split.mod-left-split > .workspace-leaf-resize-handle,
+.workspace-split.mod-right-split > .workspace-leaf-resize-handle,
+.mod-left-split .workspace-leaf-resize-handle,
+.mod-right-split .workspace-leaf-resize-handle {
+    border: none !important;
+}
+
+/* Collapse / sidebar-toggle button in the card header: it carried its own
+   solid --background-secondary fill + bottom border (see section 5 rule).
+   Inside a card that reads as a mismatched block, so blend it in. */
+.mod-left-split .sidebar-toggle-button,
+.mod-right-split .sidebar-toggle-button,
+.mod-left-split .workspace-tab-header-container .sidebar-toggle-button,
+.mod-right-split .workspace-tab-header-container .sidebar-toggle-button {
+    background-color: transparent !important;
+    border: none !important;
+    margin: 0 !important;
+}
+
+/* Vault switcher row at the very bottom of the left sidebar → its own card,
+   matching the panels above (drop the grey fill + the top divider line).
+   Selector mirrors Obsidian core's specificity so the override lands. */
+body:not(.is-mobile) .workspace-split.mod-left-split .workspace-sidedock-vault-profile {
+    background-color: var(--sidebar-panel-background) !important;
+    border: 1px solid var(--background-modifier-border) !important;
+    border-radius: var(--radius-m) !important;
+    padding: 4px 6px !important;
+}
+
+/* --------------------------------------------------------------------------
+   5c. MAIN EDITOR AS A FLOATING CARD
+   Same treatment as the sidebars: the note pane(s) become rounded widgets on
+   a recessed backdrop instead of meeting the sidebars at a bare edge.
+   -------------------------------------------------------------------------- */
+
+.workspace-split.mod-root {
+    background-color: var(--background-secondary) !important;
+    padding: var(--panel-gap);
+    gap: var(--panel-gap);
+}
+
+/* Gaps between split panes inside the editor area */
+.mod-root .workspace-split {
+    gap: var(--panel-gap);
+}
+
+/* Each tab group is a card */
+.mod-root .workspace-tabs {
+    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--radius-m);
+    overflow: hidden;
+}
+
+/* Fill the rounded card */
+.mod-root .workspace-leaf,
+.mod-root .workspace-leaf-content,
+.mod-root .view-content {
+    background-color: var(--background-primary) !important;
+}
+
+/* On Windows the right-sidebar collapse button is reparented into the editor's
+   rightmost tab-header (not the right split), so it kept the section-5 grey fill
+   and stood out on the darker tab strip. Match it to the tab strip. */
+.mod-root .sidebar-toggle-button {
+    background-color: var(--editor-tab-background) !important;
+    border: none !important;
+    margin: 0 !important;
+}
+.mod-root .sidebar-toggle-button:hover {
+    background-color: var(--tab-hover) !important;
 }
 
 /* ==========================================================================
@@ -617,6 +804,26 @@ input[type=checkbox]:checked {
     padding-left: 0px;
 }
 
+/* Align file rows with folder rows.*/
+.nav-file-title .nav-file-title-content {
+    margin-inline-start: calc(-1 * (var(--file-icon-size) + var(--file-icon-gap)));
+}
+
+/* Give the whole file tree a bit more breathing room from the card's left edge */
+.nav-files-container {
+    padding-left: 16px !important;
+}
+
+/* Row left padding must be >= 20px (--size-4-5): Obsidian positions the collapse
+   arrow at `padding-left - 20px` with position:absolute, so with the theme's old
+   10px the arrow landed OUTSIDE the row box and the hover/active highlight never
+   covered it. 22px pulls the arrow back inside, so the highlight now wraps the
+   whole row — arrow + icon + name. */
+.nav-files-container .nav-folder-title,
+.nav-files-container .nav-file-title {
+    padding-left: 22px;
+}
+
 .nav-file-title.is-active .nav-file-title-content::before {
     background-color: var(--text-accent);
     opacity: 1;
@@ -635,6 +842,32 @@ body:not(.remove-file-icons) .nav-file-title .nav-file-title-content:not(.mk-tre
     vertical-align: baseline;
     position: static;
 }
+
+/* ==========================================================================
+   8b. OUTLINE TREE — collapse arrow sits outside the row highlight
+   Obsidian locks the outline row's padding-inline-start at 10px with an inline
+   !important style (so CSS can't widen it) and then hangs the collapse arrow
+   ~20px further left with a negative margin — landing it in the gutter, well
+   outside .tree-item-self where the hover / active highlight is painted.
+   Since the padding is untouchable, drop the arrow's negative margin instead:
+   it snaps back to the 10px padding edge (inside the highlight) and carries the
+   label across with it, so arrow + label shift inward together as one unit.
+   Per-level indentation still comes from each row's own inline padding, so the
+   tree shape is preserved.
+   ========================================================================== */
+.workspace-leaf-content[data-type="outline"] .tree-item-self > .tree-item-icon.collapse-icon {
+    position: static !important;
+    margin-inline-start: 0 !important;
+}
+
+/* Leaf headings have no arrow, so their label would stay pinned to the 10px
+   padding edge while collapsible siblings' labels moved right by the arrow's
+   width. Nudge leaf labels over by the same amount so every label in the tree
+   — at every depth — lines up. (:first-child ⇒ no .tree-item-icon precedes it.) */
+.workspace-leaf-content[data-type="outline"] .tree-item-self > .tree-item-inner:first-child {
+    margin-inline-start: 20px;
+}
+
 
 /* ==========================================================================
    9. MATH & LATEX STYLING
